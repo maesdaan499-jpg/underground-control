@@ -12,6 +12,7 @@
     :root {
       --bg: #0f1115;
       --card: #181b22;
+      --card-2: #12151b;
       --border: #262b36;
       --text: #f3f4f6;
       --muted: #9ca3af;
@@ -32,40 +33,44 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 40px;
+      padding-bottom: 48px;
     }
 
-    .app-header {
+    .topbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
-      padding-top: 6px;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-top: 4px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
     .app-title {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .badge {
-      font-size: 0.75rem;
+    .back-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: #232834;
-      color: var(--muted);
-    }
-
-    .badge.on {
-      background: rgba(34, 197, 94, 0.15);
-      color: var(--green);
-    }
-
-    .badge.off {
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--red);
+      font-size: 0.85rem;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .card {
@@ -77,32 +82,70 @@
     }
 
     .card-title {
-      font-size: 0.9rem;
-      font-weight: 700;
+      font-size: 0.8rem;
+      font-weight: 800;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.7px;
       margin-bottom: 12px;
     }
 
-    .toggle-row {
+    .guild-item {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
     }
 
-    .toggle-row p {
-      margin: 4px 0 0;
-      font-size: 0.85rem;
+    .guild-open {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .guild-name {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .guild-meta {
+      font-size: 0.8rem;
       color: var(--muted);
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+      margin-top: 6px;
+      background: #222733;
+      color: #d1d5db;
+    }
+
+    .pill.on {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+    }
+
+    .pill.off {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--red);
     }
 
     .switch {
       position: relative;
       display: inline-block;
-      width: 54px;
-      height: 30px;
+      width: 52px;
+      height: 28px;
       flex-shrink: 0;
     }
 
@@ -118,19 +161,19 @@
       inset: 0;
       background: #374151;
       border-radius: 999px;
-      transition: 0.25s;
+      transition: 0.2s;
     }
 
     .slider:before {
       content: "";
       position: absolute;
-      height: 24px;
-      width: 24px;
+      height: 22px;
+      width: 22px;
       left: 3px;
       bottom: 3px;
       background: white;
       border-radius: 50%;
-      transition: 0.25s;
+      transition: 0.2s;
     }
 
     input:checked + .slider {
@@ -148,13 +191,13 @@
     }
 
     .status-btn {
-      padding: 12px 6px;
+      padding: 11px 6px;
       border-radius: 12px;
       border: 2px solid transparent;
       background: #232834;
       color: var(--text);
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
     }
 
@@ -173,41 +216,121 @@
       background: rgba(239, 68, 68, 0.15);
     }
 
-    label {
-      display: block;
-      font-size: 0.85rem;
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .member-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .roles-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: flex-end;
+    }
+
+    .role-tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(88, 101, 242, 0.18);
+      color: #c7d2fe;
+      font-weight: 600;
+    }
+
+    .game-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #1d222d;
+      font-size: 0.9rem;
+    }
+
+    .msg.bot-msg {
+      border-left: 3px solid var(--accent);
+      background: rgba(88, 101, 242, 0.12);
+    }
+
+    .msg-meta {
+      font-size: 0.74rem;
       color: var(--muted);
-      margin: 12px 0 6px;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
     }
 
     input[type="text"],
     input[type="number"],
-    textarea {
+    select {
       width: 100%;
-      background: #11141a;
+      background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-family: inherit;
     }
 
-    textarea {
-      min-height: 90px;
-      resize: vertical;
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: white;
+      background: var(--accent);
     }
 
-    .save-btn {
+    .btn-block {
       width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: white;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
       margin-top: 8px;
     }
 
@@ -225,6 +348,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s;
+      z-index: 50;
     }
 
     .toast.show {
@@ -233,69 +357,517 @@
   </style>
 </head>
 <body>
-  <div class="app-header">
-    <div class="app-title">UNDERGROUND CONTROL</div>
-    <div id="powerBadge" class="badge on">AAN</div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">Server & Status</div>
-    <label for="guildId">Server ID (guildId)</label>
-    <input id="guildId" type="text" placeholder="Plak hier je Discord Server ID" />
-
-    <div class="toggle-row" style="margin-top: 16px;">
-      <div>
-        <strong>Bot actief op deze server</strong>
-        <p>Uit = geen nieuwe commands of tickets.</p>
-      </div>
-      <label class="switch">
-        <input id="enabledToggle" type="checkbox" checked />
-        <span class="slider"></span>
-      </label>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">Rekruteringsstatus</div>
-    <div class="status-grid">
-      <button class="status-btn groen active" data-status="groen">🟢 Groen</button>
-      <button class="status-btn oranje" data-status="oranje">🟠 Oranje</button>
-      <button class="status-btn rood" data-status="rood">🔴 Rood</button>
-    </div>
-    <label for="memberCap">Ledenlimiet (bij Rood)</label>
-    <input id="memberCap" type="number" value="25" min="1" max="500" />
-  </div>
-
-  <div class="card">
-    <div class="card-title">Berichten & Tickets</div>
-    <label for="welcomeText">Welkomstbericht ({user} = naam)</label>
-    <input id="welcomeText" type="text" value="Welkom {user} op de server! Lees eerst de info en regels." />
-
-    <label for="ticketQuestions">Ticketvragen (één per regel)</label>
-    <textarea id="ticketQuestions">1. Wat is je leeftijd en ervaring?
-2. Hoeveel uur per week ben je actief?
-3. Waarom wil je bij ons aansluiten?</textarea>
-  </div>
-
-  <button id="saveBtn" class="save-btn">Instellingen opslaan</button>
-
-  <div id="toast" class="toast">Opgeslagen!</div>
+  <div id="app"></div>
+  <div id="toast" class="toast">Opgeslagen</div>
 
   <script>
-    const STORAGE_KEY = "underground_control_cfg";
-    let selectedStatus = "groen";
+    const DB_KEY = "underground_control_multi_v1";
 
-    const enabledToggle = document.getElementById("enabledToggle");
-    const powerBadge = document.getElementById("powerBadge");
-    const statusButtons = document.querySelectorAll(".status-btn");
-    const toast = document.getElementById("toast");
+    const DEFAULT_DATA = {
+      view: "home", // "home" | "guild" | "ticket"
+      selectedGuildId: null,
+      selectedTicketId: null,
+      guilds: [
+        {
+          id: "111000111000111000",
+          name: "UNDERGROUND",
+          enabled: true,
+          modules: {
+            applicationStatus: true,
+            tickets: true,
+            welcomeOnly: false,
+            games: true
+          },
+          application: {
+            status: "groen",
+            memberCap: 25
+          },
+          welcome: {
+            enabled: true,
+            message: "Welkom {user} bij UNDERGROUND!"
+          },
+          games: {
+            counting: { enabled: true, currentNumber: 142 },
+            wordChain: { enabled: true, lastWord: "Schaduw" },
+            trivia: { enabled: false, activeQuestion: "Welke map speelt het team vanavond?" }
+          },
+          tickets: [
+            {
+              id: "t-101",
+              title: "ticket-014 • @kayden",
+              status: "Open",
+              messages: [
+                { sender: "kayden", isBot: false, text: "Hoi, ik wil graag solliciteren voor het team." },
+                { sender: "UNDERGROUND CORE", isBot: true, text: "Welkom! Wat is je leeftijd en hoeveel uur per week ben je actief?" }
+              ]
+            },
+            {
+              id: "t-102",
+              title: "ticket-015 • @milo",
+              status: "Open",
+              messages: [
+                { sender: "milo", isBot: false, text: "Yo, ik heb een vraag over de rollen en events." }
+              ]
+            }
+          ],
+          members: [
+            { name: "Daan", roles: ["Founder", "Staff"] },
+            { name: "Kayden", roles: ["Lid"] },
+            { name: "Milo", roles: ["Lid", "Event"] }
+          ]
+        },
+        {
+          id: "222000222000222000",
+          name: "Welkom & Leden Demo",
+          enabled: true,
+          modules: {
+            applicationStatus: false,
+            tickets: false,
+            welcomeOnly: true,
+            games: false
+          },
+          application: { status: "rood", memberCap: 50 },
+          welcome: {
+            enabled: true,
+            message: "Welkom {user}! Check eerst de regels."
+          },
+          games: {
+            counting: { enabled: false, currentNumber: 1 },
+            wordChain: { enabled: false, lastWord: "Start" },
+            trivia: { enabled: false, activeQuestion: "" }
+          },
+          tickets: [],
+          members: [
+            { name: "Senne", roles: ["Admin", "Moderator"] },
+            { name: "Lukas", roles: ["VIP", "Lid"] },
+            { name: "Noah", roles: ["Nieuw"] },
+            { name: " Bram", roles: ["Lid"] }
+          ]
+        }
+      ]
+    };
 
-    function showToast(text) {
-      toast.textContent = text;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2000);
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        return { ...structuredClone(DEFAULT_DATA), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
     }
 
-    function updateBadge() {
-      const on = enabledToggle.checked;
-      powerBadge.textContent = on ? "AAN"
+    let state = loadState();
+    const appEl = document.getElementById("app");
+    const toastEl = document.getElementById("toast");
+
+    function saveState(msg = "Opgeslagen") {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    function getGuild() {
+      return state.guilds.find((g) => g.id === state.selectedGuildId) || state.guilds[0];
+    }
+
+    function getTicket(guild) {
+      return guild.tickets.find((t) => t.id === state.selectedTicketId) || guild.tickets[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function renderHome() {
+      const serverCards = state.guilds
+        .map((g) => {
+          const activeMods = [];
+          if (g.modules.applicationStatus) activeMods.push("Sollicitaties");
+          if (g.modules.tickets) activeMods.push(`Tickets (${g.tickets.length})`);
+          if (g.modules.welcomeOnly) activeMods.push("Alleen Welkom & Leden");
+          if (g.modules.games) activeMods.push("Spelletjes");
+
+          return `
+            <div class="guild-item">
+              <div class="guild-open" data-open-guild="${g.id}">
+                <div class="guild-name">${escapeHtml(g.name)}</div>
+                <div class="guild-meta">ID: ${escapeHtml(g.id)} • ${g.members.length} leden</div>
+                <div>
+                  <span class="pill ${g.enabled ? "on" : "off"}">${g.enabled ? "AAN" : "UIT"}</span>
+                  ${activeMods.map((m) => `<span class="pill">${escapeHtml(m)}</span>`).join("")}
+                </div>
+              </div>
+              <label class="switch" title="Server aan/uit">
+                <input type="checkbox" data-toggle-guild="${g.id}" ${g.enabled ? "checked" : ""} />
+                <span class="slider"></span>
+              </label>
+            </div>
+          `;
+        })
+        .join("");
+
+      appEl.innerHTML = `
+        <div class="topbar">
+          <div class="topbar-left">
+            <div class="app-title">UNDERGROUND CONTROL</div>
+          </div>
+          <span class="pill on">${state.guilds.length} servers</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Servers met UNDERGROUND CORE</div>
+          <div class="guild-meta">Tik op de schakelaar om een server direct aan of uit te zetten, of tik op de servernaam om het dashboard te openen.</div>
+        </div>
+
+        ${serverCards}
+      `;
+
+      document.querySelectorAll("[data-open-guild]").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.selectedGuildId = el.dataset.openGuild;
+          state.view = "guild";
+          saveState("Server geopend");
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-toggle-guild]").forEach((input) => {
+        input.addEventListener("change", (e) => {
+          const g = state.guilds.find((x) => x.id === e.target.dataset.toggleGuild);
+          if (!g) return;
+          g.enabled = e.target.checked;
+          saveState(`${g.name}: ${g.enabled ? "AAN" : "UIT"}`);
+          render();
+        });
+      });
+    }
+
+    function renderGuild() {
+      const g = getGuild();
+      const isWelcomeOnly = g.modules.welcomeOnly && !g.modules.tickets && !g.modules.applicationStatus;
+
+      let html = `
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="back-btn" id="backHomeBtn">← Servers</button>
+            <div class="app-title">${escapeHtml(g.name)}</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="guildPowerToggle" ${g.enabled ? "checked" : ""} />
+            <span class="slider"></span>
+          </label>
+        </div>
+      `;
+
+      // Server modules instellen (zodat je makkelijk kunt testen wat de app toont)
+      html += `
+        <div class="card">
+          <div class="card-title">Ingeschakelde server-onderdelen</div>
+          <div class="game-box">
+            <div><strong>Sollicitatiestatus</strong><div class="guild-meta">Groen / Oranje / Rood & limiet</div></div>
+            <label class="switch"><input type="checkbox" data-mod="applicationStatus" ${g.modules.applicationStatus ? "checked" : ""} /><span class="slider"></span></label>
+          </div>
+          <div class="game-box">
+            <div><strong>Ticketsysteem</strong><div class="guild-meta">Open tickets & live chat als bot</div></div>
+            <label class="switch"><input type="checkbox" data-mod="tickets" ${g.modules.tickets ? "checked" : ""} /><span class="slider"></span></label>
+          </div>
+          <div class="game-box">
+            <div><strong>Alleen welkomstberichten</strong><div class="guild-meta">Geen tickets/status → toont leden & rollen</div></div>
+            <label class="switch"><input type="checkbox" data-mod="welcomeOnly" ${g.modules.welcomeOnly ? "checked" : ""} /><span class="slider"></span></label>
+          </div>
+          <div class="game-box" style="margin-bottom:0">
+            <div><strong>Spelletjes</strong><div class="guild-meta">Telspel & server-games klaarzetten</div></div>
+            <label class="switch"><input type="checkbox" data-mod="games" ${g.modules.games ? "checked" : ""} /><span class="slider"></span></label>
+          </div>
+        </div>
+      `;
+
+      // Als server alleen welkomstberichten heeft (zonder tickets & sollicitatiestatus): alleen leden + rollen
+      if (isWelcomeOnly) {
+        html += `
+          <div class="card">
+            <div class="card-title">Welkomstbericht</div>
+            <input type="text" id="welcomeInput" value="${escapeHtml(g.welcome.message)}" />
+            <button class="btn btn-block" id="saveWelcomeBtn">Welkomstbericht opslaan</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Serverleden en rollen (${g.members.length})</div>
+            ${g.members
+              .map(
+                (m) => `
+                <div class="member-row">
+                  <strong>${escapeHtml(m.name)}</strong>
+                  <div class="roles-wrap">
+                    ${m.roles.map((r) => `<span class="role-tag">${escapeHtml(r)}</span>`).join("")}
+                  </div>
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+        `;
+      } else {
+        // 1. Sollicitatiestatus (indien ingeschakeld)
+        if (g.modules.applicationStatus) {
+          html += `
+            <div class="card">
+              <div class="card-title">Sollicitatiestatus</div>
+              <div class="status-grid">
+                <button class="status-btn groen ${g.application.status === "groen" ? "active" : ""}" data-app-status="groen">🟢 Groen</button>
+                <button class="status-btn oranje ${g.application.status === "oranje" ? "active" : ""}" data-app-status="oranje">🟠 Oranje</button>
+                <button class="status-btn rood ${g.application.status === "rood" ? "active" : ""}" data-app-status="rood">🔴 Rood</button>
+              </div>
+              <div style="margin-top:12px;">
+                <div class="guild-meta" style="margin-bottom:6px;">Ledenlimiet</div>
+                <input type="number" id="memberCapInput" value="${g.application.memberCap}" />
+                <button class="btn btn-block" id="saveCapBtn">Status & limiet opslaan</button>
+              </div>
+            </div>
+          `;
+        }
+
+        // 2. Open tickets (indien ingeschakeld)
+        if (g.modules.tickets) {
+          html += `
+            <div class="card">
+              <div class="card-title">Open tickets (${g.tickets.length})</div>
+              ${
+                g.tickets.length
+                  ? g.tickets
+                      .map(
+                        (t) => `
+                        <div class="ticket-row" data-open-ticket="${t.id}">
+                          <div>
+                            <strong>${escapeHtml(t.title)}</strong>
+                            <div class="guild-meta">${t.messages.length} berichten • ${escapeHtml(t.status)}</div>
+                          </div>
+                          <span class="pill on">Chat →</span>
+                        </div>
+                      `
+                      )
+                      .join("")
+                  : `<div class="guild-meta">Geen open tickets op dit moment.</div>`
+              }
+            </div>
+          `;
+        }
+
+        // 3. Spelletjes (indien ingeschakeld)
+        if (g.modules.games) {
+          html += `
+            <div class="card">
+              <div class="card-title">Spelletjes klaarzetten</div>
+
+              <div class="game-box">
+                <div>
+                  <strong>🔢 Telspel</strong>
+                  <div class="guild-meta">Huidig getal: <strong>${g.games.counting.currentNumber}</strong></div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="countingToggle" ${g.games.counting.enabled ? "checked" : ""} />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div style="display:flex; gap:8px; margin-bottom:14px;">
+                <input type="number" id="countingNumberInput" value="${g.games.counting.currentNumber}" />
+                <button class="btn" id="setCountingBtn">Zet getal</button>
+              </div>
+
+              <div class="game-box">
+                <div>
+                  <strong>🔤 Woordketting</strong>
+                  <div class="guild-meta">Laatste woord: <strong>${escapeHtml(g.games.wordChain.lastWord)}</strong></div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="wordChainToggle" ${g.games.wordChain.enabled ? "checked" : ""} />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="game-box">
+                <div>
+                  <strong>❓ Quiz / Trivia</strong>
+                  <div class="guild-meta">${escapeHtml(g.games.trivia.activeQuestion || "Geen vraag ingesteld")}</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="triviaToggle" ${g.games.trivia.enabled ? "checked" : ""} />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      appEl.innerHTML = html;
+
+      document.getElementById("backHomeBtn").addEventListener("click", () => {
+        state.view = "home";
+        saveState("Terug naar servers");
+        render();
+      });
+
+      document.getElementById("guildPowerToggle").addEventListener("change", (e) => {
+        g.enabled = e.target.checked;
+        saveState(`${g.name}: ${g.enabled ? "AAN" : "UIT"}`);
+      });
+
+      document.querySelectorAll("[data-mod]").forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          g.modules[e.target.dataset.mod] = e.target.checked;
+          saveState("Onderdelen bijgewerkt");
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-app-status]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          g.application.status = btn.dataset.appStatus;
+          saveState(`Status: ${g.application.status}`);
+          render();
+        });
+      });
+
+      const saveCapBtn = document.getElementById("saveCapBtn");
+      if (saveCapBtn) {
+        saveCapBtn.addEventListener("click", () => {
+          g.application.memberCap = Number(document.getElementById("memberCapInput").value) || 25;
+          saveState("Ledenlimiet opgeslagen");
+        });
+      }
+
+      const saveWelcomeBtn = document.getElementById("saveWelcomeBtn");
+      if (saveWelcomeBtn) {
+        saveWelcomeBtn.addEventListener("click", () => {
+          g.welcome.message = document.getElementById("welcomeInput").value.trim();
+          saveState("Welkomstbericht opgeslagen");
+        });
+      }
+
+      document.querySelectorAll("[data-open-ticket]").forEach((row) => {
+        row.addEventListener("click", () => {
+          state.selectedTicketId = row.dataset.openTicket;
+          state.view = "ticket";
+          saveState("Ticket geopend");
+          render();
+        });
+      });
+
+      const countingToggle = document.getElementById("countingToggle");
+      if (countingToggle) {
+        countingToggle.addEventListener("change", (e) => {
+          g.games.counting.enabled = e.target.checked;
+          saveState(`Telspel ${e.target.checked ? "aan" : "uit"}`);
+        });
+      }
+
+      const setCountingBtn = document.getElementById("setCountingBtn");
+      if (setCountingBtn) {
+        setCountingBtn.addEventListener("click", () => {
+          g.games.counting.currentNumber = Number(document.getElementById("countingNumberInput").value) || 0;
+          saveState(`Telspel staat nu op ${g.games.counting.currentNumber}`);
+          render();
+        });
+      }
+
+      const wordChainToggle = document.getElementById("wordChainToggle");
+      if (wordChainToggle) {
+        wordChainToggle.addEventListener("change", (e) => {
+          g.games.wordChain.enabled = e.target.checked;
+          saveState(`Woordketting ${e.target.checked ? "aan" : "uit"}`);
+        });
+      }
+
+      const triviaToggle = document.getElementById("triviaToggle");
+      if (triviaToggle) {
+        triviaToggle.addEventListener("change", (e) => {
+          g.games.trivia.enabled = e.target.checked;
+          saveState(`Quiz ${e.target.checked ? "aan" : "uit"}`);
+        });
+      }
+    }
+
+    function renderTicket() {
+      const g = getGuild();
+      const t = getTicket(g);
+
+      appEl.innerHTML = `
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="back-btn" id="backGuildBtn">← Server</button>
+            <div class="app-title">${escapeHtml(t.title)}</div>
+          </div>
+          <span class="pill on">Als Bot</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Ticketgesprek (verstuurd onder ${escapeHtml(g.name)} bot)</div>
+          <div class="chat-box" id="chatBox">
+            ${t.messages
+              .map(
+                (m) => `
+                <div class="msg ${m.isBot ? "bot-msg" : ""}">
+                  <div class="msg-meta">${escapeHtml(m.sender)}${m.isBot ? " • BOT" : ""}</div>
+                  <div>${escapeHtml(m.text)}</div>
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+
+          <form class="chat-form" id="ticketChatForm">
+            <input type="text" id="ticketMsgInput" placeholder="Typ een bericht als de bot..." required />
+            <button class="btn" type="submit">Stuur</button>
+          </form>
+        </div>
+      `;
+
+      const chatBox = document.getElementById("chatBox");
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      document.getElementById("backGuildBtn").addEventListener("click", () => {
+        state.view = "guild";
+        saveState("Terug naar server");
+        render();
+      });
+
+      document.getElementById("ticketChatForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("ticketMsgInput");
+        const text = input.value.trim();
+        if (!text) return;
+
+        t.messages.push({
+          sender: "UNDERGROUND CORE",
+          isBot: true,
+          text
+        });
+        input.value = "";
+        saveState("Bericht verstuurd als bot");
+        render();
+      });
+    }
+
+    function render() {
+      if (state.view === "guild") renderGuild();
+      else if (state.view === "ticket") renderTicket();
+      else renderHome();
+    }
+
+    render();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
