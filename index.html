@@ -364,87 +364,10 @@
     const DB_KEY = "underground_control_multi_v1";
 
     const DEFAULT_DATA = {
-      view: "home", // "home" | "guild" | "ticket"
+      view: "home",
       selectedGuildId: null,
       selectedTicketId: null,
-      guilds: [
-        {
-          id: "111000111000111000",
-          name: "UNDERGROUND",
-          enabled: true,
-          modules: {
-            applicationStatus: true,
-            tickets: true,
-            welcomeOnly: false,
-            games: true
-          },
-          application: {
-            status: "groen",
-            memberCap: 25
-          },
-          welcome: {
-            enabled: true,
-            message: "Welkom {user} bij UNDERGROUND!"
-          },
-          games: {
-            counting: { enabled: true, currentNumber: 142 },
-            wordChain: { enabled: true, lastWord: "Schaduw" },
-            trivia: { enabled: false, activeQuestion: "Welke map speelt het team vanavond?" }
-          },
-          tickets: [
-            {
-              id: "t-101",
-              title: "ticket-014 • @kayden",
-              status: "Open",
-              messages: [
-                { sender: "kayden", isBot: false, text: "Hoi, ik wil graag solliciteren voor het team." },
-                { sender: "UNDERGROUND CORE", isBot: true, text: "Welkom! Wat is je leeftijd en hoeveel uur per week ben je actief?" }
-              ]
-            },
-            {
-              id: "t-102",
-              title: "ticket-015 • @milo",
-              status: "Open",
-              messages: [
-                { sender: "milo", isBot: false, text: "Yo, ik heb een vraag over de rollen en events." }
-              ]
-            }
-          ],
-          members: [
-            { name: "Daan", roles: ["Founder", "Staff"] },
-            { name: "Kayden", roles: ["Lid"] },
-            { name: "Milo", roles: ["Lid", "Event"] }
-          ]
-        },
-        {
-          id: "222000222000222000",
-          name: "Welkom & Leden Demo",
-          enabled: true,
-          modules: {
-            applicationStatus: false,
-            tickets: false,
-            welcomeOnly: true,
-            games: false
-          },
-          application: { status: "rood", memberCap: 50 },
-          welcome: {
-            enabled: true,
-            message: "Welkom {user}! Check eerst de regels."
-          },
-          games: {
-            counting: { enabled: false, currentNumber: 1 },
-            wordChain: { enabled: false, lastWord: "Start" },
-            trivia: { enabled: false, activeQuestion: "" }
-          },
-          tickets: [],
-          members: [
-            { name: "Senne", roles: ["Admin", "Moderator"] },
-            { name: "Lukas", roles: ["VIP", "Lid"] },
-            { name: "Noah", roles: ["Nieuw"] },
-            { name: " Bram", roles: ["Lid"] }
-          ]
-        }
-      ]
+      guilds: []
     };
 
     function loadState() {
@@ -488,16 +411,16 @@
       const serverCards = state.guilds
         .map((g) => {
           const activeMods = [];
-          if (g.modules.applicationStatus) activeMods.push("Sollicitaties");
-          if (g.modules.tickets) activeMods.push(`Tickets (${g.tickets.length})`);
-          if (g.modules.welcomeOnly) activeMods.push("Alleen Welkom & Leden");
-          if (g.modules.games) activeMods.push("Spelletjes");
+          if (g.modules?.applicationStatus) activeMods.push("Sollicitaties");
+          if (g.modules?.tickets) activeMods.push(`Tickets (${g.tickets?.length || 0})`);
+          if (g.modules?.welcomeOnly) activeMods.push("Alleen Welkom & Leden");
+          if (g.modules?.games) activeMods.push("Spelletjes");
 
           return `
             <div class="guild-item">
               <div class="guild-open" data-open-guild="${g.id}">
                 <div class="guild-name">${escapeHtml(g.name)}</div>
-                <div class="guild-meta">ID: ${escapeHtml(g.id)} • ${g.members.length} leden</div>
+                <div class="guild-meta">ID: ${escapeHtml(g.id)} • ${(g.members || []).length} leden</div>
                 <div>
                   <span class="pill ${g.enabled ? "on" : "off"}">${g.enabled ? "AAN" : "UIT"}</span>
                   ${activeMods.map((m) => `<span class="pill">${escapeHtml(m)}</span>`).join("")}
@@ -512,20 +435,24 @@
         })
         .join("");
 
+      const emptyState = `
+        <div class="card">
+          <div class="card-title">Geen servers gekoppeld</div>
+          <div class="guild-meta">
+            Er staan nog geen servers in de app. Zodra de bot gekoppeld is, verschijnen hier automatisch alle servers met hun eigen aan/uit-knop.
+          </div>
+        </div>
+      `;
+
       appEl.innerHTML = `
         <div class="topbar">
           <div class="topbar-left">
             <div class="app-title">UNDERGROUND CONTROL</div>
           </div>
-          <span class="pill on">${state.guilds.length} servers</span>
+          <span class="pill">${state.guilds.length} servers</span>
         </div>
 
-        <div class="card">
-          <div class="card-title">Servers met UNDERGROUND CORE</div>
-          <div class="guild-meta">Tik op de schakelaar om een server direct aan of uit te zetten, of tik op de servernaam om het dashboard te openen.</div>
-        </div>
-
-        ${serverCards}
+        ${state.guilds.length ? serverCards : emptyState}
       `;
 
       document.querySelectorAll("[data-open-guild]").forEach((el) => {
@@ -550,7 +477,24 @@
 
     function renderGuild() {
       const g = getGuild();
-      const isWelcomeOnly = g.modules.welcomeOnly && !g.modules.tickets && !g.modules.applicationStatus;
+      if (!g) {
+        state.view = "home";
+        renderHome();
+        return;
+      }
+
+      const modules = g.modules || {};
+      const members = g.members || [];
+      const tickets = g.tickets || [];
+      const games = g.games || {
+        counting: { enabled: false, currentNumber: 0 },
+        wordChain: { enabled: false, lastWord: "" },
+        trivia: { enabled: false, activeQuestion: "" }
+      };
+      const application = g.application || { status: "groen", memberCap: 25 };
+      const welcome = g.welcome || { enabled: false, message: "" };
+
+      const isWelcomeOnly = Boolean(modules.welcomeOnly && !modules.tickets && !modules.applicationStatus);
 
       let html = `
         <div class="topbar">
@@ -565,88 +509,66 @@
         </div>
       `;
 
-      // Server modules instellen (zodat je makkelijk kunt testen wat de app toont)
-      html += `
-        <div class="card">
-          <div class="card-title">Ingeschakelde server-onderdelen</div>
-          <div class="game-box">
-            <div><strong>Sollicitatiestatus</strong><div class="guild-meta">Groen / Oranje / Rood & limiet</div></div>
-            <label class="switch"><input type="checkbox" data-mod="applicationStatus" ${g.modules.applicationStatus ? "checked" : ""} /><span class="slider"></span></label>
-          </div>
-          <div class="game-box">
-            <div><strong>Ticketsysteem</strong><div class="guild-meta">Open tickets & live chat als bot</div></div>
-            <label class="switch"><input type="checkbox" data-mod="tickets" ${g.modules.tickets ? "checked" : ""} /><span class="slider"></span></label>
-          </div>
-          <div class="game-box">
-            <div><strong>Alleen welkomstberichten</strong><div class="guild-meta">Geen tickets/status → toont leden & rollen</div></div>
-            <label class="switch"><input type="checkbox" data-mod="welcomeOnly" ${g.modules.welcomeOnly ? "checked" : ""} /><span class="slider"></span></label>
-          </div>
-          <div class="game-box" style="margin-bottom:0">
-            <div><strong>Spelletjes</strong><div class="guild-meta">Telspel & server-games klaarzetten</div></div>
-            <label class="switch"><input type="checkbox" data-mod="games" ${g.modules.games ? "checked" : ""} /><span class="slider"></span></label>
-          </div>
-        </div>
-      `;
-
-      // Als server alleen welkomstberichten heeft (zonder tickets & sollicitatiestatus): alleen leden + rollen
       if (isWelcomeOnly) {
         html += `
           <div class="card">
             <div class="card-title">Welkomstbericht</div>
-            <input type="text" id="welcomeInput" value="${escapeHtml(g.welcome.message)}" />
+            <input type="text" id="welcomeInput" value="${escapeHtml(welcome.message)}" />
             <button class="btn btn-block" id="saveWelcomeBtn">Welkomstbericht opslaan</button>
           </div>
 
           <div class="card">
-            <div class="card-title">Serverleden en rollen (${g.members.length})</div>
-            ${g.members
-              .map(
-                (m) => `
-                <div class="member-row">
-                  <strong>${escapeHtml(m.name)}</strong>
-                  <div class="roles-wrap">
-                    ${m.roles.map((r) => `<span class="role-tag">${escapeHtml(r)}</span>`).join("")}
-                  </div>
-                </div>
-              `
-              )
-              .join("")}
+            <div class="card-title">Serverleden en rollen (${members.length})</div>
+            ${
+              members.length
+                ? members
+                    .map(
+                      (m) => `
+                      <div class="member-row">
+                        <strong>${escapeHtml(m.name)}</strong>
+                        <div class="roles-wrap">
+                          ${(m.roles || []).map((r) => `<span class="role-tag">${escapeHtml(r)}</span>`).join("")}
+                        </div>
+                      </div>
+                    `
+                    )
+                    .join("")
+                : `<div class="guild-meta">Geen leden geladen.</div>`
+            }
           </div>
         `;
       } else {
-        // 1. Sollicitatiestatus (indien ingeschakeld)
-        if (g.modules.applicationStatus) {
+        if (modules.applicationStatus) {
           html += `
             <div class="card">
               <div class="card-title">Sollicitatiestatus</div>
               <div class="status-grid">
-                <button class="status-btn groen ${g.application.status === "groen" ? "active" : ""}" data-app-status="groen">🟢 Groen</button>
-                <button class="status-btn oranje ${g.application.status === "oranje" ? "active" : ""}" data-app-status="oranje">🟠 Oranje</button>
-                <button class="status-btn rood ${g.application.status === "rood" ? "active" : ""}" data-app-status="rood">🔴 Rood</button>
+                <button class="status-btn groen ${application.status === "groen" ? "active" : ""}" data-app-status="groen">🟢 Groen</button>
+                <button class="status-btn oranje ${application.status === "oranje" ? "active" : ""}" data-app-status="oranje">🟠 Oranje</button>
+                <button class="status-btn rood ${application.status === "rood" ? "active" : ""}" data-app-status="rood">🔴 Rood</button>
               </div>
               <div style="margin-top:12px;">
                 <div class="guild-meta" style="margin-bottom:6px;">Ledenlimiet</div>
-                <input type="number" id="memberCapInput" value="${g.application.memberCap}" />
+                <input type="number" id="memberCapInput" value="${escapeHtml(application.memberCap)}" />
                 <button class="btn btn-block" id="saveCapBtn">Status & limiet opslaan</button>
               </div>
             </div>
           `;
         }
 
-        // 2. Open tickets (indien ingeschakeld)
-        if (g.modules.tickets) {
+        if (modules.tickets) {
           html += `
             <div class="card">
-              <div class="card-title">Open tickets (${g.tickets.length})</div>
+              <div class="card-title">Open tickets (${tickets.length})</div>
               ${
-                g.tickets.length
-                  ? g.tickets
+                tickets.length
+                  ? tickets
                       .map(
                         (t) => `
                         <div class="ticket-row" data-open-ticket="${t.id}">
                           <div>
                             <strong>${escapeHtml(t.title)}</strong>
-                            <div class="guild-meta">${t.messages.length} berichten • ${escapeHtml(t.status)}</div>
+                            <div class="guild-meta">${(t.messages || []).length} berichten • ${escapeHtml(t.status || "Open")}</div>
                           </div>
                           <span class="pill on">Chat →</span>
                         </div>
@@ -659,8 +581,7 @@
           `;
         }
 
-        // 3. Spelletjes (indien ingeschakeld)
-        if (g.modules.games) {
+        if (modules.games) {
           html += `
             <div class="card">
               <div class="card-title">Spelletjes klaarzetten</div>
@@ -668,25 +589,25 @@
               <div class="game-box">
                 <div>
                   <strong>🔢 Telspel</strong>
-                  <div class="guild-meta">Huidig getal: <strong>${g.games.counting.currentNumber}</strong></div>
+                  <div class="guild-meta">Huidig getal: <strong>${escapeHtml(games.counting?.currentNumber ?? 0)}</strong></div>
                 </div>
                 <label class="switch">
-                  <input type="checkbox" id="countingToggle" ${g.games.counting.enabled ? "checked" : ""} />
+                  <input type="checkbox" id="countingToggle" ${games.counting?.enabled ? "checked" : ""} />
                   <span class="slider"></span>
                 </label>
               </div>
               <div style="display:flex; gap:8px; margin-bottom:14px;">
-                <input type="number" id="countingNumberInput" value="${g.games.counting.currentNumber}" />
+                <input type="number" id="countingNumberInput" value="${escapeHtml(games.counting?.currentNumber ?? 0)}" />
                 <button class="btn" id="setCountingBtn">Zet getal</button>
               </div>
 
               <div class="game-box">
                 <div>
                   <strong>🔤 Woordketting</strong>
-                  <div class="guild-meta">Laatste woord: <strong>${escapeHtml(g.games.wordChain.lastWord)}</strong></div>
+                  <div class="guild-meta">Laatste woord: <strong>${escapeHtml(games.wordChain?.lastWord || "-")}</strong></div>
                 </div>
                 <label class="switch">
-                  <input type="checkbox" id="wordChainToggle" ${g.games.wordChain.enabled ? "checked" : ""} />
+                  <input type="checkbox" id="wordChainToggle" ${games.wordChain?.enabled ? "checked" : ""} />
                   <span class="slider"></span>
                 </label>
               </div>
@@ -694,10 +615,10 @@
               <div class="game-box">
                 <div>
                   <strong>❓ Quiz / Trivia</strong>
-                  <div class="guild-meta">${escapeHtml(g.games.trivia.activeQuestion || "Geen vraag ingesteld")}</div>
+                  <div class="guild-meta">${escapeHtml(games.trivia?.activeQuestion || "Geen vraag ingesteld")}</div>
                 </div>
                 <label class="switch">
-                  <input type="checkbox" id="triviaToggle" ${g.games.trivia.enabled ? "checked" : ""} />
+                  <input type="checkbox" id="triviaToggle" ${games.trivia?.enabled ? "checked" : ""} />
                   <span class="slider"></span>
                 </label>
               </div>
@@ -717,14 +638,6 @@
       document.getElementById("guildPowerToggle").addEventListener("change", (e) => {
         g.enabled = e.target.checked;
         saveState(`${g.name}: ${g.enabled ? "AAN" : "UIT"}`);
-      });
-
-      document.querySelectorAll("[data-mod]").forEach((cb) => {
-        cb.addEventListener("change", (e) => {
-          g.modules[e.target.dataset.mod] = e.target.checked;
-          saveState("Onderdelen bijgewerkt");
-          render();
-        });
       });
 
       document.querySelectorAll("[data-app-status]").forEach((btn) => {
@@ -797,6 +710,11 @@
     function renderTicket() {
       const g = getGuild();
       const t = getTicket(g);
+      if (!g || !t) {
+        state.view = "guild";
+        renderGuild();
+        return;
+      }
 
       appEl.innerHTML = `
         <div class="topbar">
@@ -810,7 +728,7 @@
         <div class="card">
           <div class="card-title">Ticketgesprek (verstuurd onder ${escapeHtml(g.name)} bot)</div>
           <div class="chat-box" id="chatBox">
-            ${t.messages
+            ${(t.messages || [])
               .map(
                 (m) => `
                 <div class="msg ${m.isBot ? "bot-msg" : ""}">
