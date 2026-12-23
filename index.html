@@ -1,1 +1,356 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>UNDERGROUND CONTROL</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #262b36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #5865f2;
+      --green: #22c55e;
+      --orange: #f59e0b;
+      --red: #ef4444;
+    }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-top: 6px;
+    }
+
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #232834;
+      color: var(--muted);
+    }
+
+    .badge.on {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+    }
+
+    .badge.off {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--red);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toggle-row p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 54px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #374151;
+      border-radius: 999px;
+      transition: 0.25s;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 24px;
+      width: 24px;
+      left: 3px;
+      bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.25s;
+    }
+
+    input:checked + .slider {
+      background: var(--green);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .status-btn {
+      padding: 12px 6px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #232834;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .status-btn.active.groen {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    .status-btn.active.oranje {
+      border-color: var(--orange);
+      background: rgba(245, 158, 11, 0.15);
+    }
+
+    .status-btn.active.rood {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      background: #11141a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: white;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2937;
+      border: 1px solid #374151;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-header">
+    <div class="app-title">UNDERGROUND CONTROL</div>
+    <div id="powerBadge" class="badge on">AAN</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Server & Status</div>
+    <label for="guildId">Server ID (guildId)</label>
+    <input id="guildId" type="text" placeholder="Plak hier je Discord Server ID" />
+
+    <div class="toggle-row" style="margin-top: 16px;">
+      <div>
+        <strong>Bot actief op deze server</strong>
+        <p>Uit = geen nieuwe commands of tickets.</p>
+      </div>
+      <label class="switch">
+        <input id="enabledToggle" type="checkbox" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Rekruteringsstatus</div>
+    <div class="status-grid">
+      <button class="status-btn groen active" data-status="groen">🟢 Groen</button>
+      <button class="status-btn oranje" data-status="oranje">🟠 Oranje</button>
+      <button class="status-btn rood" data-status="rood">🔴 Rood</button>
+    </div>
+    <label for="memberCap">Ledenlimiet (bij Rood)</label>
+    <input id="memberCap" type="number" value="25" min="1" max="500" />
+  </div>
+
+  <div class="card">
+    <div class="card-title">Berichten & Tickets</div>
+    <label for="welcomeText">Welkomstbericht ({user} = naam)</label>
+    <input id="welcomeText" type="text" value="Welkom {user} op de server! Lees eerst de info en regels." />
+
+    <label for="ticketQuestions">Ticketvragen (één per regel)</label>
+    <textarea id="ticketQuestions">1. Wat is je leeftijd en ervaring?
+2. Hoeveel uur per week ben je actief?
+3. Waarom wil je bij ons aansluiten?</textarea>
+  </div>
+
+  <button id="saveBtn" class="save-btn">Instellingen opslaan</button>
+
+  <div id="toast" class="toast">Opgeslagen!</div>
+
+  <script>
+    const STORAGE_KEY = "underground_control_cfg";
+    let selectedStatus = "groen";
+
+    const enabledToggle = document.getElementById("enabledToggle");
+    const powerBadge = document.getElementById("powerBadge");
+    const statusButtons = document.querySelectorAll(".status-btn");
+    const toast = document.getElementById("toast");
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function updateBadge() {
+      const on = enabledToggle.checked;
+      powerBadge.textContent = on ? "AAN" : "UIT";
+      powerBadge.className = "badge " + (on ? "on" : "off");
+    }
+
+    function setActiveStatus(status) {
+      selectedStatus = status;
+      statusButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.status === status);
+      });
+    }
+
+    statusButtons.forEach((btn) => {
+      btn.addEventListener("click", () => setActiveStatus(btn.dataset.status));
+    });
+
+    enabledToggle.addEventListener("change", updateBadge);
+
+    function loadSaved() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const cfg = JSON.parse(raw);
+        if (cfg.guildId) document.getElementById("guildId").value = cfg.guildId;
+        if (typeof cfg.enabled === "boolean") enabledToggle.checked = cfg.enabled;
+        if (cfg.status) setActiveStatus(cfg.status);
+        if (cfg.memberCap) document.getElementById("memberCap").value = cfg.memberCap;
+        if (cfg.welcomeText) document.getElementById("welcomeText").value = cfg.welcomeText;
+        if (Array.isArray(cfg.ticketQuestions)) {
+          document.getElementById("ticketQuestions").value = cfg.ticketQuestions.join("\n");
+        }
+        updateBadge();
+      } catch (e) {}
+    }
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const payload = {
+        guildId: document.getElementById("guildId").value.trim(),
+        enabled: enabledToggle.checked,
+        status: selectedStatus,
+        memberCap: Number(document.getElementById("memberCap").value) || 25,
+        welcomeText: document.getElementById("welcomeText").value.trim(),
+        ticketQuestions: document
+          .getElementById("ticketQuestions")
+          .value.split("\n")
+          .map((q) => q.trim())
+          .filter(Boolean)
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      showToast("Opgeslagen! (Klaar voor bot-koppeling)");
+    });
+
+    loadSaved();
+  </script>
+</body>
+</html>
