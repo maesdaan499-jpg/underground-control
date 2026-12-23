@@ -81,6 +81,10 @@
       margin-bottom: 14px;
     }
 
+    .card-danger {
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
     .card-title {
       font-size: 0.8rem;
       font-weight: 800;
@@ -329,6 +333,10 @@
       background: var(--accent);
     }
 
+    .btn-danger {
+      background: var(--red);
+    }
+
     .btn-block {
       width: 100%;
       margin-top: 8px;
@@ -361,7 +369,8 @@
   <div id="toast" class="toast">Opgeslagen</div>
 
   <script>
-    const DB_KEY = "underground_control_multi_v1";
+    const DB_KEY = "underground_control_multi_v2";
+    const LEAVE_CODE = "1234";
 
     const DEFAULT_DATA = {
       view: "home",
@@ -372,6 +381,7 @@
 
     function loadState() {
       try {
+        localStorage.removeItem("underground_control_multi_v1");
         const raw = localStorage.getItem(DB_KEY);
         if (!raw) return structuredClone(DEFAULT_DATA);
         return { ...structuredClone(DEFAULT_DATA), ...JSON.parse(raw) };
@@ -627,6 +637,16 @@
         }
       }
 
+      html += `
+        <div class="card card-danger">
+          <div class="card-title" style="color: #f87171;">Server verlaten</div>
+          <div class="guild-meta" style="margin-bottom:10px;">
+            Laat UNDERGROUND CORE deze server verlaten. Beveiligd met code.
+          </div>
+          <button class="btn btn-danger btn-block" id="leaveGuildBtn">Leave server</button>
+        </div>
+      `;
+
       appEl.innerHTML = html;
 
       document.getElementById("backHomeBtn").addEventListener("click", () => {
@@ -638,6 +658,20 @@
       document.getElementById("guildPowerToggle").addEventListener("change", (e) => {
         g.enabled = e.target.checked;
         saveState(`${g.name}: ${g.enabled ? "AAN" : "UIT"}`);
+      });
+
+      document.getElementById("leaveGuildBtn").addEventListener("click", () => {
+        const entered = prompt(`Voer de code in om "${g.name}" te verlaten:`);
+        if (entered === null) return;
+        if (entered.trim() !== LEAVE_CODE) {
+          saveState("Verkeerde code! Geannuleerd.");
+          return;
+        }
+        state.guilds = state.guilds.filter((x) => x.id !== g.id);
+        state.selectedGuildId = null;
+        state.view = "home";
+        saveState(`Bot verlaat ${g.name}`);
+        render();
       });
 
       document.querySelectorAll("[data-app-status]").forEach((btn) => {
