@@ -1,0 +1,9 @@
+{
+  "name": "UNDERGROUND CONTROL",
+  "short_name": "UG Control",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "orientation": "portrait"
+}
